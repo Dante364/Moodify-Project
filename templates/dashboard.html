@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Moodify</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎵</text></svg>">
+</head>
+<body>
+    <div class="bg-animation"></div>
+    
+    <nav class="navbar">
+        <div class="container">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <a href="{{ url_for('index') }}" class="nav-brand" style="text-decoration: none;">🎵 Moodify</a>
+                <div class="nav-links">
+                    <a href="{{ url_for('generate') }}" class="nav-link">🎵 Generate Playlist</a>
+                    <a href="{{ url_for('dashboard') }}" class="nav-link">📊 Dashboard</a>
+                    <a href="{{ url_for('logout') }}" class="nav-link">Logout</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container">
+        <!-- User Header -->
+        <section class="dashboard-header">
+            <div style="display: flex; align-items: center; justify-content: center; flex-direction: column;">
+                {% if data.user.images %}
+                    <img src="{{ data.user.images[0].url }}" alt="Profile" class="user-avatar">
+                {% else %}
+                    <div class="user-avatar" style="background: var(--primary-green); display: flex; align-items: center; justify-content: center; font-size: 2rem;">
+                        🎵
+                    </div>
+                {% endif %}
+                <h1 style="margin-bottom: 0.5rem;">Welcome back, {{ data.user.display_name }}!</h1>
+                <p style="color: var(--text-secondary); font-size: 1.1rem;">Your musical journey awaits</p>
+                <div style="margin-top: 1rem;">
+                    <span style="background: rgba(29, 185, 84, 0.2); padding: 0.5rem 1rem; border-radius: 20px; font-size: 0.9rem; margin-right: 1rem;">
+                        🎵 {{ data.user.followers.total }} Followers
+                    </span>
+                    <span style="background: rgba(29, 185, 84, 0.2); padding: 0.5rem 1rem; border-radius: 20px; font-size: 0.9rem;">
+                        🌍 {{ data.user.country }}
+                    </span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Quick Actions -->
+        <section class="quick-actions" style="text-align: center; margin: 2rem 0;">
+            <a href="{{ url_for('generate') }}" class="btn btn-primary" style="margin: 0.5rem; font-size: 1.1rem; padding: 1rem 2rem;">
+                🎵 Create New Playlist
+            </a>
+            <button class="btn btn-secondary" onclick="refreshDashboard()" style="margin: 0.5rem; font-size: 1.1rem; padding: 1rem 2rem;">
+                🔄 Refresh Data
+            </button>
+            <button class="btn btn-accent" onclick="collectUserData()" style="margin: 0.5rem; font-size: 1.1rem; padding: 1rem 2rem;">
+                🤖 Train AI Model
+            </button>        </section>
+        <!-- Ultra Wrapped Experience -->
+        <section class="ultra-wrapped" style="margin: 4rem 0;">
+            <div class="wrapped-hero">
+                <h1 class="wrapped-title">🎵 Your 2024 Musical Journey</h1>
+                <p class="wrapped-subtitle">Dive deep into your sonic universe</p>
+            </div>
+
+            <!-- Story Cards -->
+            <div class="story-cards">
+                <!-- Minutes Listened -->
+                <div class="story-card" data-story="minutes">
+                    <div class="story-bg"></div>
+                    <div class="story-content">
+                        <div class="story-icon">⏱️</div>
+                        <div class="story-number" data-count="{{ data.listening_stats.get('total_minutes', 8547) }}">0</div>
+                        <div class="story-label">Minutes of Pure Bliss</div>
+                        <div class="story-detail">That's {{ "%.1f"|format((data.listening_stats.get('total_minutes', 8547) / 60)) }} hours of your life soundtrack</div>
+                        <div class="story-comparison">
+                            {% if data.listening_stats.get('total_minutes', 8547) > 10000 %}
+                                You're in the top 1% of music lovers! 🏆
+                            {% elif data.listening_stats.get('total_minutes', 8547) > 5000 %}
+                                You're a serious music enthusiast! 🎵
+                            {% else %}
+                                Your musical journey is just beginning! 🌱
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Top Artist Obsession -->
+                <div class="story-card" data-story="artist">
+                    <div class="story-bg artist-bg"></div>
+                    <div class="story-content">
+                        <div class="story-icon">👑</div>
+                        <div class="story-artist-image">
+                            {% if data.top_artists and data.top_artists[0].images %}
+                                <img src="{{ data.top_artists[0].images[0].url }}" alt="{{ data.top_artists[0].name }}">
+                            {% else %}
+                                <div style="width: 100%; height: 100%; background: linear-gradient(45deg, #ff006e, #8338ec); display: flex; align-items: center; justify-content: center; font-size: 3rem;">🎤</div>
+                            {% endif %}
+                        </div>
+                        <div class="story-label">Your Musical Soulmate</div>
+                        <div class="story-artist-name">{{ data.top_artists[0].name if data.top_artists else 'Your Top Artist' }}</div>
+                        <div class="story-detail">You spent {{ data.listening_stats.get('top_artist_minutes', 1247) }} minutes together</div>
+                        <div class="story-comparison">
+                            That's like attending {{ "%.0f"|format((data.listening_stats.get('top_artist_minutes', 1247) / 90)) }} concerts! 🎤
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Genre Evolution -->
+                <div class="story-card" data-story="genre">
+                    <div class="story-bg genre-bg"></div>
+                    <div class="story-content">
+                        <div class="story-icon">🌈</div>
+                        <div class="story-number" data-count="{{ data.genre_stats.get('total_unique_genres', 23) }}">0</div>
+                        <div class="story-label">Genres Explored</div>
+                        <div class="story-detail">Your taste spans across musical dimensions</div>
+                        <div class="genre-evolution">
+                            {% for genre, count in data.genre_stats.get('top_genres', [('pop', 15), ('rock', 12), ('indie', 8), ('electronic', 6), ('hip-hop', 4)])[:5] %}
+                <!-- Mood Analysis -->
+                <div class="story-card" data-story="mood">
+                    <div class="story-bg mood-bg"></div>
+                    <div class="story-content">
+                        <div class="story-icon">🎭</div>
+                        <div class="mood-wheel">
+                            <div class="mood-segment happy" data-percentage="{{ (data.audio_features.get('valence', 0.65) * 100)|int }}">
+                                <span>Happy</span>
+                            </div>
+                            <div class="mood-segment energetic" data-percentage="{{ (data.audio_features.get('energy', 0.72) * 100)|int }}">
+                                <span>Energetic</span>
+                            </div>
+                            <div class="mood-segment danceable" data-percentage="{{ (data.audio_features.get('danceability', 0.68) * 100)|int }}">
+                                <span>Danceable</span>
+                            </div>
+                        </div>
+                        <div class="story-label">Your Emotional Spectrum</div>
+                        <div class="story-detail">
+                            {% if data.audio_features.get('valence', 0.65) > 0.7 %}
+                                You're radiating pure sunshine! ☀️
+                            {% elif data.audio_features.get('valence', 0.65) > 0.4 %}
+                                Perfectly balanced vibes 🌙
+                            {% else %}
+                                You appreciate life's deeper emotions 🌊
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Discovery Score -->
+                <div class="story-card" data-story="discovery">
+                    <div class="story-bg discovery-bg"></div>
+                    <div class="story-content">
+                        <div class="story-icon">🔍</div>
+                        <div class="discovery-radar">
+                            <div class="radar-ring"></div>
+                            <div class="radar-ring"></div>
+                            <div class="radar-ring"></div>
+                            <div class="radar-dot"></div>
+                        </div>
+                        <div class="story-number" data-count="{{ data.listening_stats.get('discovery_score', 78) }}">0</div>
+                        <div class="story-label">Discovery Score</div>
+                        <div class="story-detail">
+                            {% if data.listening_stats.get('discovery_score', 78) > 80 %}
+                                You're a musical explorer! 🗺️
+                            {% elif data.listening_stats.get('discovery_score', 78) > 50 %}
+                                You love finding new sounds! 🎧
+                            {% else %}
+                                You know what you love! ❤️
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Listening Patterns -->
+                <div class="story-card" data-story="patterns">
+                    <div class="story-bg patterns-bg"></div>
+                    <div class="story-content">
+                        <div class="story-icon">📊</div>
+                        <div class="listening-clock">
+                            <div class="clock-face">
+                                <div class="hour-marker" style="--hour: 0">12</div>
+                                <div class="hour-marker" style="--hour: 3">3</div>
+                                <div class="hour-marker" style="--hour: 6">6</div>
+                                <div class="hour-marker" style="--hour: 9">9</div>
+                                <div class="peak-hour" style="--peak: {{ data.listening_stats.get('peak_hour', 15) }}"></div>
+                            </div>
+                        </div>
+                        <div class="story-label">Peak Listening Hour</div>
+                        <div class="story-detail">{{ data.listening_stats.get('peak_hour', 15) }}:00 is your musical sweet spot</div>
+                        <div class="story-comparison">
+                            {% if data.listening_stats.get('peak_hour', 15) < 6 %}
+                                Night owl vibes! 🦉
+                            {% elif data.listening_stats.get('peak_hour', 15) < 12 %}
+                                Morning music lover! ☀️
+                            {% elif data.listening_stats.get('peak_hour', 15) < 18 %}
+                                Afternoon anthem time! 🌤️
+                            {% else %}
+                                Evening entertainment! 🌙
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interactive Stats Grid -->
+            <div class="interactive-stats">
+                <h2 class="stats-title">🎯 Your Musical DNA Breakdown</h2>
+                
+                <div class="dna-grid">
+                    <div class="dna-card" data-metric="diversity">
+                        <div class="dna-icon">🎨</div>
+                        <div class="dna-meter">
+                            <svg viewBox="0 0 100 100" class="circular-progress">
+                                <circle cx="50" cy="50" r="45" class="progress-bg"></circle>
+                                <circle cx="50" cy="50" r="45" class="progress-bar" data-percentage="{{ data.listening_stats.get('artist_diversity', 82) }}" style="--percentage: {{ data.listening_stats.get('artist_diversity', 82) }}"></circle>
+                            </svg>
+                            <div class="dna-percentage">{{ "%.0f"|format(data.listening_stats.get('artist_diversity', 82)) }}%</div>
+                        </div>
+                        <div class="dna-label">Artist Diversity</div>
+                        <div class="dna-description">How eclectic your taste is</div>
+                    </div>
+
+                    <div class="dna-card" data-metric="energy">
+                        <div class="dna-icon">⚡</div>
+                        <div class="energy-bars">
+                            {% for i in range(5) %}
+                                <div class="energy-bar" style="--delay: {{ i * 0.1 }}s; --height: {{ (data.audio_features.get('energy', 0.72) * 100 / 20 * (i + 1))|int }}%"></div>
+                            {% endfor %}
+                        </div>
+                        <div class="dna-percentage">{{ "%.0f"|format(data.audio_features.get('energy', 0.72) * 100) }}%</div>
+                        <div class="dna-label">Energy Level</div>
+                        <div class="dna-description">Your music's intensity</div>
+                    </div>
+
+                    <div class="dna-card" data-metric="hipster">
+                        <div class="dna-icon">🎭</div>
+                        <div class="hipster-gauge">
+                            <div class="gauge-arc"></div>
+                            <div class="gauge-needle" style="--angle: {{ data.listening_stats.get('hipster_score', 65) * 1.8 }}deg"></div>
+                        </div>
+                        <div class="dna-percentage">{{ "%.0f"|format(data.listening_stats.get('hipster_score', 65)) }}</div>
+                        <div class="dna-label">Hipster Score</div>
+                        <div class="dna-description">How underground you go</div>
+                    </div>
+
+                    <div class="dna-card" data-metric="loyalty">
+                        <div class="dna-icon">💎</div>
+                        <div class="loyalty-hearts">
+                            {% for i in range(5) %}
+                                <div class="heart" style="--delay: {{ i * 0.2 }}s">💖</div>
+                            {% endfor %}
+                        </div>
+                        <div class="dna-percentage">{{ "%.0f"|format(data.listening_stats.get('loyalty_score', 88)) }}%</div>
+                        <div class="dna-label">Artist Loyalty</div>
+                        <div class="dna-description">How devoted you are</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Achievements Section -->
+            <div class="achievements-section">
+                <h2 class="achievements-title">🏆 Musical Achievements Unlocked</h2>
+                
+                <div class="achievements-grid">
+                    <div class="achievement {{ 'unlocked' if data.listening_stats.get('total_minutes', 8547) > 10000 else 'locked' }}">
+                        <div class="achievement-icon">🎵</div>
+                        <div class="achievement-name">Music Addict</div>
+                        <div class="achievement-desc">Listen for 10,000+ minutes</div>
+                        <div class="achievement-progress">{{ data.listening_stats.get('total_minutes', 8547) }}/10000</div>
+                    </div>
+
+                    <div class="achievement {{ 'unlocked' if data.genre_stats.get('total_unique_genres', 23) > 20 else 'locked' }}">
+                        <div class="achievement-icon">🌍</div>
+                        <div class="achievement-name">Genre Explorer</div>
+                        <div class="achievement-desc">Discover 20+ genres</div>
+                        <div class="achievement-progress">{{ data.genre_stats.get('total_unique_genres', 23) }}/20</div>
+                    </div>
+
+                    <div class="achievement {{ 'unlocked' if data.listening_stats.get('hipster_score', 65) > 80 else 'locked' }}">
+                        <div class="achievement-icon">🎭</div>
+                        <div class="achievement-name">Hipster Elite</div>
+                        <div class="achievement-desc">Achieve 80+ hipster score</div>
+                        <div class="achievement-progress">{{ "%.0f"|format(data.listening_stats.get('hipster_score', 65)) }}/80</div>
+                    </div>
+
+                    <div class="achievement {{ 'unlocked' if data.audio_features.get('danceability', 0.68) > 0.8 else 'locked' }}">
+                        <div class="achievement-icon">💃</div>
+                        <div class="achievement-name">Dance Floor King</div>
+                        <div class="achievement-desc">80%+ danceable music</div>
+                        <div class="achievement-progress">{{ "%.0f"|format(data.audio_features.get('danceability', 0.68) * 100) }}/80</div>
+                    </div>
+
+                    <div class="achievement {{ 'unlocked' if (data.top_artists|length) > 0 and data.top_artists[0].followers.total > 1000000 else 'locked' }}">
+                        <div class="achievement-icon">⭐</div>
+                        <div class="achievement-name">Mainstream Lover</div>
+                        <div class="achievement-desc">Top artist has 1M+ followers</div>
+                        <div class="achievement-progress">{{ data.top_artists[0].followers.total if data.top_artists else 0 }}/1000000</div>
+                    </div>
+
+                    <div class="achievement {{ 'unlocked' if data.listening_stats.get('discovery_score', 78) > 90 else 'locked' }}">
+                        <div class="achievement-icon">🔍</div>
+                        <div class="achievement-name">Music Detective</div>
+                        <div class="achievement-desc">90+ discovery score</div>
+                        <div class="achievement-progress">{{ data.listening_stats.get('discovery_score', 78) }}/90</div>
+                    </div>
+                </div>
+            </div>                                <div class="genre-bubble" style="--delay: {{ loop.index * 0.2 }}s">{{ genre }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- Fun Statistics -->
+        <section class="fun-stats" style="margin: 3rem 0;">
+            <h2 style="text-align: center; margin-bottom: 2rem; font-size: 2rem;">🎉 Your Music DNA</h2>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number">{{ "%.1f"|format(data.listening_stats.get('artist_diversity', 0)) }}%</div>
+                    <h3>Artist Diversity</h3>
+                    <p>How varied your music taste is</p>
+                    <div class="progress-bar">
+                        <div class="progress-fill" data-percentage="{{ data.listening_stats.get('artist_diversity', 0) }}%" style="width: {{ data.listening_stats.get('artist_diversity', 0) }}%"></div>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-number">{{ "%.0f"|format(data.listening_stats.get('hipster_score', 0)) }}</div>
+                    <h3>Hipster Score</h3>
+                    <p>How underground your taste is</p>
+                    <div class="hipster-meter" style="font-size: 2rem; margin: 1rem 0;">
+                        {% if data.listening_stats.get('hipster_score', 0) > 70 %}🎭
+                        {% elif data.listening_stats.get('hipster_score', 0) > 40 %}🎸
+                        {% else %}📻{% endif %}
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-number">{{ data.listening_stats.get('total_recent_plays', 0) }}</div>
+                    <h3>Recent Plays</h3>
+                    <p>Songs played recently</p>
+                    <p style="color: var(--primary-green); margin-top: 0.5rem;">
+                        Peak time: {{ data.listening_stats.get('favorite_hour', 'N/A') }}
+                    </p>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-number">{{ data.genre_stats.get('total_unique_genres', 0) }}</div>
+                    <h3>Genre Explorer</h3>
+                    <p>Different genres in your taste</p>
+                    <div class="progress-bar">
+                        <div class="progress-fill" data-percentage="{{ data.genre_stats.get('genre_diversity_score', 0) }}%" style="width: {{ data.genre_stats.get('genre_diversity_score', 0) }}%"></div>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-number">👑</div>
+                    <h3>Music Royalty</h3>
+                    <p>{{ data.listening_stats.get('most_loyal', 'Your top artist') }}</p>
+                    <p style="color: var(--text-secondary); font-size: 0.9rem; margin-top: 0.5rem;">Your musical crown jewel</p>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-number">{{ "%.0f"|format(data.listening_stats.get('avg_popularity', 0)) }}%</div>
+                    <h3>Mainstream Level</h3>
+                    <p>How popular your music is</p>
+                    <div class="mainstream-indicator" style="font-size: 1.5rem; margin: 1rem 0;">
+                        {% if data.listening_stats.get('avg_popularity', 0) > 70 %}🌟 Trending
+                        {% elif data.listening_stats.get('avg_popularity', 0) > 40 %}🎵 Balanced
+                        {% else %}💎 Hidden Gems{% endif %}
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Audio Features Visualization -->
+        {% if data.audio_features %}
+        <section class="audio-features-section" style="margin: 4rem 0;">
+            <h2 style="text-align: center; margin-bottom: 2rem; font-size: 2rem;">🎛️ Your Sound Profile</h2>
+            
+            <div class="audio-features">
+                <div class="feature-meter">
+                    <div class="feature-circle" data-percentage="{{ (data.audio_features.get('danceability', 0) * 100)|int }}">
+                        <div class="feature-value">{{ "%.0f"|format(data.audio_features.get('danceability', 0) * 100) }}%</div>
+                    </div>
+                    <h4>Danceability</h4>
+                    <p>How much you groove</p>
+                </div>
+                
+                <div class="feature-meter">
+                    <div class="feature-circle" data-percentage="{{ (data.audio_features.get('energy', 0) * 100)|int }}">
+                        <div class="feature-value">{{ "%.0f"|format(data.audio_features.get('energy', 0) * 100) }}%</div>
+                    </div>
+                    <h4>Energy</h4>
+                    <p>Your music's intensity</p>
+                </div>
+                
+                <div class="feature-meter">
+                    <div class="feature-circle" data-percentage="{{ (data.audio_features.get('valence', 0) * 100)|int }}">
+                        <div class="feature-value">{{ "%.0f"|format(data.audio_features.get('valence', 0) * 100) }}%</div>
+                    </div>
+                    <h4>Positivity</h4>
+                    <p>How uplifting your taste is</p>
+                </div>
+                
+                <div class="feature-meter">
+                    <div class="feature-circle" data-percentage="{{ (data.audio_features.get('acousticness', 0) * 100)|int }}">
+                        <div class="feature-value">{{ "%.0f"|format(data.audio_features.get('acousticness', 0) * 100) }}%</div>
+                    </div>
+                    <h4>Acoustic</h4>
+                    <p>Raw vs produced sound</p>
+                </div>
+                
+                <div class="feature-meter">
+                    <div class="feature-circle" data-percentage="{{ (data.audio_features.get('instrumentalness', 0) * 100)|int }}">
+                        <div class="feature-value">{{ "%.0f"|format(data.audio_features.get('instrumentalness', 0) * 100) }}%</div>
+                    </div>
+                    <h4>Instrumental</h4>
+                    <p>Music without vocals</p>
+                </div>
+            </div>
+        </section>
+        {% endif %}
+
+        <!-- Navigation Tabs -->
+        <section class="data-section" style="margin: 4rem 0;">
+            <div class="dashboard-tabs">
+                <button class="tab-button active" data-tab="top-artists">🎤 Top Artists</button>
+                <button class="tab-button" data-tab="top-tracks">🎵 Top Tracks</button>
+                <button class="tab-button" data-tab="recent-activity">⏰ Recent Activity</button>
+                <button class="tab-button" data-tab="genres">🎨 Genres</button>
+            </div>
+
+            <!-- Top Artists Tab -->
+            <div id="top-artists" class="tab-content active">
+                <h2 style="text-align: center; margin-bottom: 2rem;">🎤 Your Top Artists (6 Months)</h2>
+                
+                {% if data.top_artists %}
+                <div class="media-grid">
+                    {% for artist in data.top_artists[:12] %}
+                    <div class="media-card">
+                        {% if artist.images %}
+                            <img src="{{ artist.images[0].url }}" alt="{{ artist.name }}" class="media-image">
+                        {% else %}
+                            <div class="media-image" style="background: linear-gradient(45deg, var(--primary-green), #1ed760); display: flex; align-items: center; justify-content: center; font-size: 2rem;">🎤</div>
+                        {% endif %}
+                        <h3 style="margin: 1rem 0 0.5rem;">{{ artist.name }}</h3>
+                        <p style="color: var(--text-secondary); margin-bottom: 1rem;">
+                            Popularity: {{ artist.popularity }}% • Followers: {{ "{:,}".format(artist.followers.total) }}
+                        </p>
+                        
+                        {% if artist.genres %}
+                        <div class="genre-tags">
+                            {% for genre in artist.genres[:3] %}
+                            <span class="genre-tag">{{ genre }}</span>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                        
+                        <a href="{{ artist.external_urls.spotify }}" target="_blank" class="btn btn-secondary" style="margin-top: 1rem; padding: 0.5rem 1rem; font-size: 0.9rem;">
+                            Open in Spotify
+                        </a>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-state glass" style="text-align: center; padding: 3rem;">
+                    <div style="font-size: 4rem; margin-bottom: 1rem;">🎤</div>
+                    <h3>No top artists data available</h3>
+                    <p style="color: var(--text-secondary);">Listen to more music to see your top artists here!</p>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Top Tracks Tab -->
+            <div id="top-tracks" class="tab-content">
+                <h2 style="text-align: center; margin-bottom: 2rem;">🎵 Your Top Tracks (6 Months)</h2>
+                
+                {% if data.top_tracks %}
+                <div class="track-list">
+                    {% for track in data.top_tracks[:20] %}
+                    <div class="track-item">
+                        {% if track.album.images %}
+                            <img src="{{ track.album.images[0].url }}" alt="{{ track.name }}" class="track-image">
+                        {% else %}
+                            <div class="track-image" style="background: linear-gradient(45deg, var(--primary-green), #1ed760); display: flex; align-items: center; justify-content: center; color: white; font-weight: bold;">🎵</div>
+                        {% endif %}
+                        
+                        <div class="track-info" style="flex: 1;">
+                            <h4>{{ track.name }}</h4>
+                            <p>{{ track.artists[0].name }} • {{ track.album.name }}</p>
+                            <div style="display: flex; gap: 1rem; margin-top: 0.5rem; font-size: 0.8rem; color: var(--text-secondary);">
+                                <span>Popularity: {{ track.popularity }}%</span>
+                                <span>Duration: {{ "%.1f"|format(track.duration_ms / 60000) }} min</span>
+                            </div>
+                        </div>
+                        
+                        <div class="track-actions" style="display: flex; flex-direction: column; gap: 0.5rem;">
+                            {% if track.preview_url %}
+                            <button class="btn btn-secondary" style="padding: 0.5rem; font-size: 0.8rem;" onclick="playPreview('{{ track.preview_url }}')">
+                                ▶️ Preview
+                            </button>
+                            {% endif %}
+                            <a href="{{ track.external_urls.spotify }}" target="_blank" class="btn btn-primary" style="padding: 0.5rem; font-size: 0.8rem; text-decoration: none;">
+                                🎵 Spotify
+                            </a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-state glass" style="text-align: center; padding: 3rem;">
+                    <div style="font-size: 4rem; margin-bottom: 1rem;">🎵</div>
+                    <h3>No top tracks data available</h3>
+                    <p style="color: var(--text-secondary);">Listen to more music to see your favorite tracks here!</p>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Recent Activity Tab -->
+            <div id="recent-activity" class="tab-content">
+                <h2 style="text-align: center; margin-bottom: 2rem;">⏰ Recent Listening Activity</h2>
+                
+                {% if data.recent_tracks %}
+                <div class="track-list">
+                    {% for item in data.recent_tracks[:15] %}
+                    <div class="track-item">
+                        {% if item.track.album.images %}
+                            <img src="{{ item.track.album.images[0].url }}" alt="{{ item.track.name }}" class="track-image">
+                        {% else %}
+                            <div class="track-image" style="background: linear-gradient(45deg, var(--primary-green), #1ed760); display: flex; align-items: center; justify-content: center; color: white; font-weight: bold;">🎵</div>
+                        {% endif %}
+                        
+                        <div class="track-info" style="flex: 1;">
+                            <h4>{{ item.track.name }}</h4>
+                            <p>{{ item.track.artists[0].name }} • {{ item.track.album.name }}</p>
+                            <div style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.5rem;">
+                                Played {{ item.played_at | replace('T', ' at ') | replace('Z', ' UTC') }}
+                            </div>
+                        </div>
+                        
+                        <a href="{{ item.track.external_urls.spotify }}" target="_blank" class="btn btn-primary" style="padding: 0.5rem 1rem; font-size: 0.8rem; text-decoration: none;">
+                            🎵 Open
+                        </a>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-state glass" style="text-align: center; padding: 3rem;">
+                    <div style="font-size: 4rem; margin-bottom: 1rem;">⏰</div>
+                    <h3>No recent activity data available</h3>
+                    <p style="color: var(--text-secondary);">Start listening to music to see your activity here!</p>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Genres Tab -->
+            <div id="genres" class="tab-content">
+                <h2 style="text-align: center; margin-bottom: 2rem;">🎨 Your Genre Universe</h2>
+                
+                {% if data.genre_stats.get('top_genres') %}
+                <div style="max-width: 800px; margin: 0 auto;">
+                    <div class="genre-breakdown glass" style="padding: 2rem; margin-bottom: 2rem;">
+                        <h3 style="text-align: center; margin-bottom: 2rem;">🏆 Genre Leaderboard</h3>
+                        
+                        {% for genre, count in data.genre_stats.top_genres[:10] %}
+                        <div class="genre-item" style="display: flex; align-items: center; margin: 1rem 0; padding: 1rem; background: rgba(255, 255, 255, 0.05); border-radius: 10px;">
+                            <div class="genre-rank" style="width: 40px; height: 40px; background: var(--primary-green); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; color: white; margin-right: 1rem;">
+                                {{ loop.index }}
+                            </div>
+                            <div class="genre-info" style="flex: 1;">
+                                <h4 style="margin: 0 0 0.25rem; text-transform: capitalize;">{{ genre }}</h4>
+                                <div class="genre-bar" style="background: rgba(255, 255, 255, 0.1); height: 8px; border-radius: 4px; overflow: hidden;">
+                                    <div class="genre-fill" style="height: 100%; background: linear-gradient(90deg, var(--primary-green), #1ed760); width: {{ (count / data.genre_stats.top_genres[0][1] * 100) }}%; transition: width 0.5s ease;"></div>
+                                </div>
+                            </div>
+                            <div class="genre-count" style="font-weight: bold; color: var(--primary-green); margin-left: 1rem;">
+                                {{ count }} artists
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    
+                    <div class="genre-cloud" style="text-align: center;">
+                        <h3 style="margin-bottom: 2rem;">☁️ Your Genre Cloud</h3>
+                        <div class="genre-tags" style="justify-content: center; max-width: 600px; margin: 0 auto;">
+                            {% for genre, count in data.genre_stats.top_genres %}
+                            <span class="genre-tag" style="font-size: {{ 0.8 + (count / data.genre_stats.top_genres[0][1] * 0.8) }}rem; opacity: {{ 0.6 + (count / data.genre_stats.top_genres[0][1] * 0.4) }};">
+                                {{ genre }}
+                            </span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                {% else %}
+                <div class="empty-state glass" style="text-align: center; padding: 3rem;">
+                    <div style="font-size: 4rem; margin-bottom: 1rem;">🎨</div>
+                    <h3>No genre data available</h3>
+                    <p style="color: var(--text-secondary);">Listen to more diverse music to see your genre breakdown!</p>
+                </div>
+                {% endif %}
+            </div>
+        </section>
+    </main>
+
+    <!-- Audio Preview Element -->
+    <audio id="audioPreview" style="display: none;"></audio>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    <script>
+        // Audio preview functionality
+        let currentAudio = null;
+        
+        function playPreview(previewUrl) {
+            if (currentAudio) {
+                currentAudio.pause();
+            }
+            
+            currentAudio = new Audio(previewUrl);
+            currentAudio.play().catch(e => {
+                showNotification('Could not play preview', 'error');
+            });
+            
+            // Stop after 30 seconds
+            setTimeout(() => {
+                if (currentAudio) {
+                    currentAudio.pause();
+                }
+            }, 30000);
+        }
+        
+        // Refresh dashboard data
+        async function refreshDashboard() {
+            showNotification('Refreshing your data...', 'info');
+            window.location.reload();
+        }
+        
+        // Collect user data and train AI model
+        async function collectUserData() {
+            const button = event.target;
+            const originalText = button.innerHTML;
+            
+            button.innerHTML = '⏳ Training AI...';
+            button.disabled = true;
+            
+            try {
+                const response = await fetch('/collect_data');
+                const data = await response.json();
+                
+                if (data.success) {
+                    button.innerHTML = '✅ AI Trained!';
+                    setTimeout(() => {
+                        button.innerHTML = originalText;
+                        button.disabled = false;
+                    }, 3000);
+                    
+                    const summary = data.data_summary;
+                    showNotification(`AI Model trained! Analyzed ${summary.total_tracks} tracks, ${summary.top_genres} genres, ${summary.favorite_artists} artists. Dominant mood: ${summary.dominant_mood}`, 'success');
+                } else {
+                    throw new Error(data.error || 'Training failed');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                button.innerHTML = '❌ Failed';
+                setTimeout(() => {
+                    button.innerHTML = originalText;
+                    button.disabled = false;
+                }, 3000);
+                showNotification('Failed to train AI model: ' + error.message, 'error');
+            }
+        }        
+        // Initialize dashboard on load
+        document.addEventListener('DOMContentLoaded', function() {
+            // Animate progress bars and feature circles
+            setTimeout(animateProgressBars, 500);
+            setTimeout(animateFeatureCircles, 1000);
+        });
+    </script>
+</body>
+</html>

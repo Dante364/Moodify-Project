@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generate Playlist - Moodify</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎵</text></svg>">
+</head>
+<body>
+    <div class="bg-animation"></div>
+    
+    <nav class="navbar">
+        <div class="container">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <a href="{{ url_for('index') }}" class="nav-brand">🎵 Moodify</a>
+                <div class="nav-links">
+                    <a href="{{ url_for('dashboard') }}" class="nav-link">📊 Dashboard</a>
+                    <a href="{{ url_for('generate') }}" class="nav-link">🎵 Generate</a>
+                    <a href="{{ url_for('logout') }}" class="nav-link">Logout</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container">
+        <section class="hero">
+            <h1>Create Your Perfect Playlist</h1>
+            <p>Describe your emotions, thoughts, or situation. Our AI will craft a playlist that perfectly captures your mood.</p>
+        </section>
+
+        <section class="mood-form-section">
+            <form id="playlistForm" class="mood-form" onsubmit="event.preventDefault(); generatePlaylist();">
+                <div class="form-header text-center mb-4">
+                    <div style="font-size: 4rem; margin-bottom: 1rem; animation: bounce 2s ease-in-out infinite;">🧠</div>
+                    <h2 style="font-size: 2rem; margin-bottom: 1rem;">How are you feeling?</h2>
+                    <p style="color: var(--text-secondary); font-size: 1.1rem;">
+                        The more descriptive you are, the better your playlist will be. Share your emotions, memories, or the vibe you're seeking.
+                    </p>
+                </div>
+                
+                <div class="form-group">
+                    <label for="mood_description" class="form-label">
+                        🎭 Describe your current mood, situation, or desired vibe:
+                    </label>
+                    <textarea 
+                        id="mood_description" 
+                        name="mood_description" 
+                        class="form-textarea" 
+                        placeholder="e.g., I'm feeling nostalgic about summer nights with friends, driving with the windows down. That bittersweet feeling when good times are ending but you're grateful they happened. I want music that captures both the joy and the melancholy..."
+                        required
+                        rows="6"
+                    ></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="num_songs" class="form-label">
+                        🎵 Number of songs (5-50):
+                    </label>
+                    <input 
+                        type="number" 
+                        id="num_songs" 
+                        name="num_songs" 
+                        class="form-input" 
+                        min="5" 
+                        max="50" 
+                        value="20"
+                        style="min-height: auto; height: 50px;"
+                    >
+                </div>
+
+                <div class="text-center">
+                    <button type="submit" id="generateBtn" class="btn btn-primary" style="font-size: 1.1rem; padding: 1rem 3rem;">
+                        ✨ Generate My Playlist
+                    </button>
+                </div>
+
+                <div class="text-center mt-3">
+                    <p style="color: var(--text-muted); font-size: 0.9rem;">
+                        💡 Tip: Be specific about emotions, activities, or memories for better results
+                    </p>
+                </div>
+            </form>
+        </section>
+
+        <section id="playlistResults" style="display: none;">
+            <!-- Results will be populated by JavaScript -->
+        </section>
+
+        <!-- Mood suggestions -->
+        <section class="features-section">
+            <div class="text-center mb-4">
+                <h3 style="font-size: 1.8rem; margin-bottom: 2rem; color: var(--text-primary);">
+                    🎨 Need Inspiration?
+                </h3>
+                <p style="color: var(--text-secondary); margin-bottom: 2rem;">
+                    Try these mood examples to get started
+                </p>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card glass" onclick="fillMoodExample(this)" style="cursor: pointer;">
+                    <div class="stat-icon">🌅</div>
+                    <h4>Morning Motivation</h4>
+                    <p style="font-size: 0.9rem;">"Energetic morning vibes, ready to conquer the day with confidence and positivity"</p>
+                </div>
+
+                <div class="stat-card glass" onclick="fillMoodExample(this)" style="cursor: pointer;">
+                    <div class="stat-icon">🌙</div>
+                    <h4>Late Night Thoughts</h4>
+                    <p style="font-size: 0.9rem;">"Contemplative midnight hours, deep thoughts and introspective moments"</p>
+                </div>
+
+                <div class="stat-card glass" onclick="fillMoodExample(this)" style="cursor: pointer;">
+                    <div class="stat-icon">💔</div>
+                    <h4>Heartbreak Healing</h4>
+                    <p style="font-size: 0.9rem;">"Processing emotions after a breakup, finding strength through vulnerability"</p>
+                </div>
+
+                <div class="stat-card glass" onclick="fillMoodExample(this)" style="cursor: pointer;">
+                    <div class="stat-icon">🎉</div>
+                    <h4>Celebration Mode</h4>
+                    <p style="font-size: 0.9rem;">"Pure joy and excitement, celebrating life's victories and achievements"</p>
+                </div>
+
+                <div class="stat-card glass" onclick="fillMoodExample(this)" style="cursor: pointer;">
+                    <div class="stat-icon">🏃</div>
+                    <h4>Workout Energy</h4>
+                    <p style="font-size: 0.9rem;">"High-intensity workout session, need powerful beats to push through limits"</p>
+                </div>
+
+                <div class="stat-card glass" onclick="fillMoodExample(this)" style="cursor: pointer;">
+                    <div class="stat-icon">🧘</div>
+                    <h4>Peaceful Focus</h4>
+                    <p style="font-size: 0.9rem;">"Calm concentration for work or study, gentle background music for productivity"</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    <script>
+        function fillMoodExample(element) {
+            const moodText = element.querySelector('p').textContent.replace(/"/g, '');
+            document.getElementById('mood_description').value = moodText;
+            
+            // Add visual feedback
+            element.style.transform = 'scale(0.95)';
+            setTimeout(() => {
+                element.style.transform = 'scale(1)';
+            }, 150);
+            
+            // Scroll to form
+            document.getElementById('mood_description').scrollIntoView({ 
+                behavior: 'smooth', 
+                block: 'center' 
+            });
+            
+            // Focus on textarea
+            setTimeout(() => {
+                document.getElementById('mood_description').focus();
+            }, 500);
+        }
+    </script>
+</body>
+</html>

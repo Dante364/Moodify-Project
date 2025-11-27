@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Moodify</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎵</text></svg>">
+</head>
+<body>
+    <div class="bg-animation"></div>
+    
+    <nav class="navbar">
+        <div class="container">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <a href="{{ url_for('index') }}" class="nav-brand" style="text-decoration: none;">🎵 Moodify</a>
+                <div class="nav-links">
+                    <a href="{{ url_for('index') }}" class="nav-link">← Back to Home</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container">
+        <section class="login-section" style="display: flex; justify-content: center; align-items: center; min-height: 80vh;">
+            <div class="login-card glass" style="max-width: 500px; width: 100%; padding: 3rem; text-align: center;">
+                <div class="login-header" style="margin-bottom: 3rem;">
+                    <div class="login-icon" style="font-size: 4rem; margin-bottom: 1rem;">🎵</div>
+                    <h1 style="margin-bottom: 1rem; font-size: 2.5rem;">Welcome to Moodify</h1>
+                    <p style="color: var(--text-secondary); font-size: 1.1rem; line-height: 1.6;">
+                        Connect your Spotify account to start creating playlists that match your emotions
+                    </p>
+                </div>
+                
+                <div class="login-benefits" style="margin: 2rem 0; text-align: left;">
+                    <h3 style="margin-bottom: 1rem; color: var(--primary-green); text-align: center;">What you'll get:</h3>
+                    <div class="benefit-list" style="display: grid; gap: 1rem;">
+                        <div class="benefit-item" style="display: flex; align-items: center; padding: 1rem; background: rgba(255, 255, 255, 0.05); border-radius: 10px;">
+                            <span style="font-size: 1.5rem; margin-right: 1rem;">🧠</span>
+                            <div>
+                                <strong>AI-Powered Mood Analysis</strong>
+                                <p style="color: var(--text-secondary); margin: 0.25rem 0 0 0; font-size: 0.9rem;">
+                                    Describe your feelings and get perfectly matched playlists
+                                </p>
+                            </div>
+                        </div>
+                        
+                        <div class="benefit-item" style="display: flex; align-items: center; padding: 1rem; background: rgba(255, 255, 255, 0.05); border-radius: 10px;">
+                            <span style="font-size: 1.5rem; margin-right: 1rem;">📊</span>
+                            <div>
+                                <strong>Rich Analytics Dashboard</strong>
+                                <p style="color: var(--text-secondary); margin: 0.25rem 0 0 0; font-size: 0.9rem;">
+                                    Discover insights about your listening habits and preferences
+                                </p>
+                            </div>
+                        </div>
+                        
+                        <div class="benefit-item" style="display: flex; align-items: center; padding: 1rem; background: rgba(255, 255, 255, 0.05); border-radius: 10px;">
+                            <span style="font-size: 1.5rem; margin-right: 1rem;">💾</span>
+                            <div>
+                                <strong>Direct Spotify Integration</strong>
+                                <p style="color: var(--text-secondary); margin: 0.25rem 0 0 0; font-size: 0.9rem;">
+                                    Save generated playlists directly to your Spotify account
+                                </p>
+                            </div>
+                        </div>
+                        
+                        <div class="benefit-item" style="display: flex; align-items: center; padding: 1rem; background: rgba(255, 255, 255, 0.05); border-radius: 10px;">
+                            <span style="font-size: 1.5rem; margin-right: 1rem;">🎨</span>
+                            <div>
+                                <strong>Beautiful Interface</strong>
+                                <p style="color: var(--text-secondary); margin: 0.25rem 0 0 0; font-size: 0.9rem;">
+                                    Enjoy a stunning, animated experience while discovering music
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="login-action" style="margin: 3rem 0;">
+                    <a href="{{ url_for('login') }}" class="btn btn-primary" style="font-size: 1.2rem; padding: 1.2rem 2.5rem; width: 100%; display: inline-block; text-decoration: none;">
+                        🎵 Connect with Spotify
+                    </a>
+                    
+                    <div class="login-note" style="margin: 1.5rem 0; padding: 1rem; background: rgba(52, 152, 219, 0.1); border: 1px solid rgba(52, 152, 219, 0.3); border-radius: 10px;">
+                        <p style="color: var(--text-secondary); font-size: 0.9rem; margin: 0;">
+                            <strong style="color: var(--text-primary);">🔒 Privacy First:</strong>
+                            We only access your public profile, top tracks, and playlists to provide personalized recommendations. 
+                            We never modify your existing playlists without your permission.
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="login-features" style="border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 2rem; margin-top: 2rem;">
+                    <h4 style="margin-bottom: 1rem; color: var(--primary-green);">How it works:</h4>
+                    <div class="feature-steps" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 1rem; text-align: center;">
+                        <div class="step">
+                            <div class="step-icon" style="font-size: 2rem; margin-bottom: 0.5rem;">1️⃣</div>
+                            <p style="font-size: 0.9rem; color: var(--text-secondary);">Describe your mood</p>
+                        </div>
+                        <div class="step">
+                            <div class="step-icon" style="font-size: 2rem; margin-bottom: 0.5rem;">2️⃣</div>
+                            <p style="font-size: 0.9rem; color: var(--text-secondary);">AI generates playlist</p>
+                        </div>
+                        <div class="step">
+                            <div class="step-icon" style="font-size: 2rem; margin-bottom: 0.5rem;">3️⃣</div>
+                            <p style="font-size: 0.9rem; color: var(--text-secondary);">Save to Spotify</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="spotify-info" style="margin-top: 2rem; padding: 1rem; background: rgba(29, 185, 84, 0.1); border: 1px solid rgba(29, 185, 84, 0.3); border-radius: 10px;">
+                    <p style="color: var(--text-secondary); font-size: 0.85rem; margin: 0; text-align: center;">
+                        By connecting with Spotify, you'll be redirected to Spotify's secure login page. 
+                        <br>Moodify is not affiliated with Spotify but integrates with their API to enhance your music experience.
+                    </p>
+                </div>
+            </div>
+        </section>
+    </main>
+    
+    <div class="loading-overlay" id="loadingOverlay" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.8); z-index: 10000; justify-content: center; align-items: center;">
+        <div class="loading-content glass" style="padding: 2rem; text-align: center; max-width: 400px;">
+            <div class="spinner" style="margin: 0 auto 1rem;"></div>
+            <h3 style="margin-bottom: 1rem;">Connecting to Spotify...</h3>
+            <p style="color: var(--text-secondary);">Please wait while we redirect you to Spotify's secure login page.</p>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    <script>
+        // Show loading overlay when login button is clicked
+        document.querySelector('.btn-primary').addEventListener('click', function() {
+            document.getElementById('loadingOverlay').style.display = 'flex';
+        });
+        
+        // Hide loading overlay if user comes back to the page
+        window.addEventListener('pageshow', function() {
+            document.getElementById('loadingOverlay').style.display = 'none';
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Playlist Created - Moodify</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎵</text></svg>">
+</head>
+<body>
+    <div class="bg-animation"></div>
+    
+    <nav class="navbar">
+        <div class="container">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <a href="{{ url_for('index') }}" class="nav-brand" style="text-decoration: none;">🎵 Moodify</a>
+                <div class="nav-links">
+                    <a href="{{ url_for('dashboard') }}" class="nav-link">📊 Dashboard</a>
+                    <a href="{{ url_for('generate') }}" class="nav-link">🎵 Generate New</a>
+                    <a href="{{ url_for('logout') }}" class="nav-link">Logout</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container">
+        <section class="success-hero" style="text-align: center; margin: 3rem 0;">
+            <div class="success-animation" style="font-size: 5rem; margin-bottom: 1rem; animation: bounce 2s infinite;">🎉</div>
+            <h1 style="margin-bottom: 1rem; background: linear-gradient(45deg, var(--primary-green), #1ed760); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+                Playlist Created Successfully!
+            </h1>
+            <p style="color: var(--text-secondary); font-size: 1.2rem;">
+                Your mood-based playlist has been saved to your Spotify account
+            </p>
+        </section>
+
+        <!-- Result Summary -->
+        <section class="result-summary" style="margin: 3rem 0;">
+            <div class="glass" style="padding: 2rem; max-width: 800px; margin: 0 auto;">
+                <div class="summary-header" style="text-align: center; margin-bottom: 2rem;">
+                    <h2 style="color: var(--primary-green); margin-bottom: 1rem;">📊 Playlist Summary</h2>
+                    <div class="summary-stats" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; margin: 2rem 0;">
+                        <div class="summary-stat" style="text-align: center; padding: 1rem; background: rgba(29, 185, 84, 0.1); border-radius: 10px;">
+                            <div class="stat-number" style="font-size: 2rem; font-weight: bold; color: var(--primary-green);">25</div>
+                            <div class="stat-label" style="color: var(--text-secondary); font-size: 0.9rem;">Tracks Found</div>
+                        </div>
+                        <div class="summary-stat" style="text-align: center; padding: 1rem; background: rgba(29, 185, 84, 0.1); border-radius: 10px;">
+                            <div class="stat-number" style="font-size: 2rem; font-weight: bold; color: var(--primary-green);">96%</div>
+                            <div class="stat-label" style="color: var(--text-secondary); font-size: 0.9rem;">Match Rate</div>
+                        </div>
+                        <div class="summary-stat" style="text-align: center; padding: 1rem; background: rgba(29, 185, 84, 0.1); border-radius: 10px;">
+                            <div class="stat-number" style="font-size: 2rem; font-weight: bold; color: var(--primary-green);">1.5h</div>
+                            <div class="stat-label" style="color: var(--text-secondary); font-size: 0.9rem;">Duration</div>
+                        </div>
+                        <div class="summary-stat" style="text-align: center; padding: 1rem; background: rgba(29, 185, 84, 0.1); border-radius: 10px;">
+                            <div class="stat-number" style="font-size: 2rem; font-weight: bold; color: var(--primary-green);">15</div>
+                            <div class="stat-label" style="color: var(--text-secondary); font-size: 0.9rem;">Artists</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="playlist-actions" style="text-align: center; margin: 2rem 0;">
+                    <a href="#" id="spotifyLink" class="btn btn-primary" style="margin: 0.5rem; padding: 1rem 2rem; font-size: 1.2rem;">
+                        🎵 Open in Spotify
+                    </a>
+                    <a href="{{ url_for('generate') }}" class="btn btn-secondary" style="margin: 0.5rem; padding: 1rem 2rem;">
+                        🔄 Generate Another
+                    </a>
+                    <button onclick="sharePlaylist()" class="btn btn-secondary" style="margin: 0.5rem; padding: 1rem 2rem;">
+                        📤 Share
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Playlist Preview -->
+        <section class="playlist-display" style="margin: 4rem 0;">
+            <div class="glass" style="padding: 2rem; max-width: 1000px; margin: 0 auto;">
+                <h3 style="text-align: center; margin-bottom: 2rem; color: var(--primary-green);">🎵 Your Curated Playlist</h3>
+                
+                <div class="playlist-info" style="background: rgba(255, 255, 255, 0.05); padding: 1.5rem; border-radius: 15px; margin-bottom: 2rem;">
+                    <h4 style="color: var(--primary-green); margin-bottom: 0.5rem;">Mood Description:</h4>
+                    <p style="color: var(--text-secondary); font-style: italic; font-size: 1.1rem; line-height: 1.5;">
+                        "Feeling nostalgic about summer evenings with friends, that bittersweet happiness of perfect moments you know won't last forever"
+                    </p>
+                </div>
+                
+                <div class="track-list" id="playlistTracks">
+                    <!-- Sample tracks for demonstration -->
+                    <div class="track-item" style="animation-delay: 0.1s;">
+                        <div class="track-number">1</div>
+                        <img src="https://via.placeholder.com/60x60/1DB954/ffffff?text=🎵" alt="Album" class="track-image">
+                        <div class="track-info">
+                            <h4>Summer Breeze</h4>
+                            <p>Seals and Crofts • Summer Breeze</p>
+                        </div>
+                        <div class="track-actions">
+                            <button class="btn btn-secondary" style="padding: 0.5rem; font-size: 0.8rem;" onclick="playPreview('preview_url_here')">
+                                ▶️
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="track-item" style="animation-delay: 0.2s;">
+                        <div class="track-number">2</div>
+                        <img src="https://via.placeholder.com/60x60/1DB954/ffffff?text=🎵" alt="Album" class="track-image">
+                        <div class="track-info">
+                            <h4>Good Old Days</h4>
+                            <p>Macklemore feat. Kesha • Gemini</p>
+                        </div>
+                        <div class="track-actions">
+                            <button class="btn btn-secondary" style="padding: 0.5rem; font-size: 0.8rem;" onclick="playPreview('preview_url_here')">
+                                ▶️
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="track-item" style="animation-delay: 0.3s;">
+                        <div class="track-number">3</div>
+                        <img src="https://via.placeholder.com/60x60/1DB954/ffffff?text=🎵" alt="Album" class="track-image">
+                        <div class="track-info">
+                            <h4>Photograph</h4>
+                            <p>Ed Sheeran • x (Multiply)</p>
+                        </div>
+                        <div class="track-actions">
+                            <button class="btn btn-secondary" style="padding: 0.5rem; font-size: 0.8rem;" onclick="playPreview('preview_url_here')">
+                                ▶️
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- More tracks would be loaded dynamically -->
+                </div>
+                
+                <div class="show-more" style="text-align: center; margin: 2rem 0;">
+                    <button class="btn btn-secondary" onclick="toggleAllTracks()" id="showMoreBtn">
+                        Show All Tracks (22 more)
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Feedback Section -->
+        <section class="feedback-section" style="margin: 4rem 0;">
+            <div class="glass" style="padding: 2rem; max-width: 600px; margin: 0 auto; text-align: center;">
+                <h3 style="margin-bottom: 1rem; color: var(--primary-green);">💭 How did we do?</h3>
+                <p style="color: var(--text-secondary); margin-bottom: 2rem;">
+                    Your feedback helps us improve the AI and create better playlists for everyone
+                </p>
+                
+                <div class="feedback-rating" style="margin: 2rem 0;">
+                    <div class="rating-stars" style="display: flex; justify-content: center; gap: 0.5rem; margin-bottom: 1rem;">
+                        <span class="star" data-rating="1" onclick="setRating(1)" style="font-size: 2rem; cursor: pointer; color: #666; transition: color 0.3s ease;">⭐</span>
+                        <span class="star" data-rating="2" onclick="setRating(2)" style="font-size: 2rem; cursor: pointer; color: #666; transition: color 0.3s ease;">⭐</span>
+                        <span class="star" data-rating="3" onclick="setRating(3)" style="font-size: 2rem; cursor: pointer; color: #666; transition: color 0.3s ease;">⭐</span>
+                        <span class="star" data-rating="4" onclick="setRating(4)" style="font-size: 2rem; cursor: pointer; color: #666; transition: color 0.3s ease;">⭐</span>
+                        <span class="star" data-rating="5" onclick="setRating(5)" style="font-size: 2rem; cursor: pointer; color: #666; transition: color 0.3s ease;">⭐</span>
+                    </div>
+                    <p id="ratingText" style="color: var(--text-secondary); font-size: 0.9rem;">Click stars to rate this playlist</p>
+                </div>
+                
+                <div class="feedback-options" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin: 2rem 0;">
+                    <button class="feedback-btn" onclick="submitFeedback('perfect')" style="padding: 1rem; background: rgba(29, 185, 84, 0.2); border: 1px solid rgba(29, 185, 84, 0.4); border-radius: 10px; color: var(--text-primary); cursor: pointer; transition: all 0.3s ease;">
+                        <div style="font-size: 1.5rem; margin-bottom: 0.5rem;">🎯</div>
+                        <strong>Perfect Match!</strong>
+                        <p style="font-size: 0.8rem; color: var(--text-secondary); margin: 0.5rem 0 0;">Captured my mood exactly</p>
+                    </button>
+                    
+                    <button class="feedback-btn" onclick="submitFeedback('close')" style="padding: 1rem; background: rgba(255, 193, 7, 0.2); border: 1px solid rgba(255, 193, 7, 0.4); border-radius: 10px; color: var(--text-primary); cursor: pointer; transition: all 0.3s ease;">
+                        <div style="font-size: 1.5rem; margin-bottom: 0.5rem;">👌</div>
+                        <strong>Pretty Good</strong>
+                        <p style="font-size: 0.8rem; color: var(--text-secondary); margin: 0.5rem 0 0;">Close to what I wanted</p>
+                    </button>
+                    
+                    <button class="feedback-btn" onclick="submitFeedback('off')" style="padding: 1rem; background: rgba(220, 53, 69, 0.2); border: 1px solid rgba(220, 53, 69, 0.4); border-radius: 10px; color: var(--text-primary); cursor: pointer; transition: all 0.3s ease;">
+                        <div style="font-size: 1.5rem; margin-bottom: 0.5rem;">🤔</div>
+                        <strong>Missed the Mark</strong>
+                        <p style="font-size: 0.8rem; color: var(--text-secondary); margin: 0.5rem 0 0;">Not quite what I expected</p>
+                    </button>
+                </div>
+                
+                <div class="feedback-comment" style="margin: 2rem 0; display: none;" id="feedbackComment">
+                    <textarea placeholder="Tell us more about your experience (optional)..." class="form-textarea" style="min-height: 80px;"></textarea>
+                    <button class="btn btn-primary" style="margin-top: 1rem;" onclick="submitDetailedFeedback()">
+                        📤 Send Feedback
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Next Steps -->
+        <section class="next-steps" style="margin: 4rem 0;">
+            <h2 style="text-align: center; margin-bottom: 3rem; font-size: 2rem;">🚀 What's Next?</h2>
+            
+            <div class="steps-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem;">
+                <div class="step-card glass">
+                    <div style="font-size: 3rem; text-align: center; margin-bottom: 1rem;">🎵</div>
+                    <h3 style="text-align: center; margin-bottom: 1rem;">Create More Playlists</h3>
+                    <p style="color: var(--text-secondary); text-align: center; margin-bottom: 2rem;">
+                        Different moods call for different music. Create playlists for every situation!
+                    </p>
+                    <div style="text-align: center;">
+                        <a href="{{ url_for('generate') }}" class="btn btn-primary">Generate New Playlist</a>
+                    </div>
+                </div>
+                
+                <div class="step-card glass">
+                    <div style="font-size: 3rem; text-align: center; margin-bottom: 1rem;">📊</div>
+                    <h3 style="text-align: center; margin-bottom: 1rem;">Explore Your Data</h3>
+                    <p style="color: var(--text-secondary); text-align: center; margin-bottom: 2rem;">
+                        Discover insights about your listening habits and music preferences.
+                    </p>
+                    <div style="text-align: center;">
+                        <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">View Dashboard</a>
+                    </div>
+                </div>
+                
+                <div class="step-card glass">
+                    <div style="font-size: 3rem; text-align: center; margin-bottom: 1rem;">📱</div>
+                    <h3 style="text-align: center; margin-bottom: 1rem;">Share & Discover</h3>
+                    <p style="color: var(--text-secondary); text-align: center; margin-bottom: 2rem;">
+                        Share your playlists with friends and discover new music together.
+                    </p>
+                    <div style="text-align: center;">
+                        <button onclick="sharePlaylist()" class="btn btn-secondary">Share This Playlist</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    <script>
+        let currentRating = 0;
+        let isExpanded = false;
+        
+        // Rating system
+        function setRating(rating) {
+            currentRating = rating;
+            const stars = document.querySelectorAll('.star');
+            const ratingText = document.getElementById('ratingText');
+            
+            stars.forEach((star, index) => {
+                if (index < rating) {
+                    star.style.color = '#FFD700';
+                } else {
+                    star.style.color = '#666';
+                }
+            });
+            
+            const messages = {
+                1: "Sorry to hear that! Please tell us how we can improve.",
+                2: "We'll work on making it better. Your feedback helps!",
+                3: "Not bad! What would make it perfect?",
+                4: "Great! Glad you liked most of it.",
+                5: "Amazing! Perfect mood match! 🎉"
+            };
+            
+            ratingText.textContent = messages[rating];
+            ratingText.style.color = rating >= 4 ? 'var(--primary-green)' : 'var(--text-secondary)';
+        }
+        
+        // Feedback submission
+        function submitFeedback(type) {
+            const feedbackComment = document.getElementById('feedbackComment');
+            feedbackComment.style.display = 'block';
+            
+            // Store feedback type for later submission
+            window.feedbackType = type;
+            
+            showNotification(`Thanks for your feedback! ${type === 'perfect' ? '🎉' : type === 'close' ? '👍' : '📝'}`, 'success');
+        }
+        
+        function submitDetailedFeedback() {
+            const comment = document.querySelector('#feedbackComment textarea').value;
+            
+            // Here you
